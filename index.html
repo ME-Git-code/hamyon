@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hamyon — Shaxsiy Moliya Nazorati</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --neon: #00ff88;
+      --neon2: #00ccff;
+      --bg: #0d1117;
+      --card: #161b22;
+      --surface: #21262d;
+      --text: #e6edf3;
+      --sub: #8b949e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--neon);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+      box-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon);
+    }
+
+    /* Coin trail */
+    .coin {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      font-size: 18px;
+      animation: coinFly 1s ease-out forwards;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes coinFly {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -120%) scale(0.3) rotate(360deg); }
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,255,136,0.1);
+      background: rgba(13,17,23,0.8);
+    }
+
+    .nav-logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--neon);
+      text-shadow: 0 0 20px rgba(0,255,136,0.5);
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 2px;
+    }
+
+    .nav-btn {
+      background: var(--neon);
+      color: #000;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: all 0.3s;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .nav-btn:hover {
+      box-shadow: 0 0 30px rgba(0,255,136,0.6);
+      transform: translateY(-2px);
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 20px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(0,255,136,0.1);
+      border: 1px solid rgba(0,255,136,0.3);
+      color: var(--neon);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease forwards;
+      opacity: 0;
+    }
+
+    .hero-title {
+      font-size: clamp(56px, 10vw, 120px);
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+      opacity: 0;
+    }
+
+    .hero-title span {
+      color: var(--neon);
+      text-shadow: 0 0 40px rgba(0,255,136,0.4);
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2.5vw, 22px);
+      color: var(--sub);
+      max-width: 540px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+      opacity: 0;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.8s ease 0.6s forwards;
+      opacity: 0;
+    }
+
+    .btn-primary {
+      background: var(--neon);
+      color: #000;
+      padding: 16px 36px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 40px rgba(0,255,136,0.7);
+      transform: translateY(-3px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      padding: 16px 36px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: all 0.3s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--neon);
+      color: var(--neon);
+      transform: translateY(-3px);
+    }
+
+    /* Floating stats */
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 72px;
+      animation: fadeUp 0.8s ease 0.8s forwards;
+      opacity: 0;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--neon);
+      font-family: 'Space Mono', monospace;
+      text-shadow: 0 0 20px rgba(0,255,136,0.4);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* FEATURES */
+    .section {
+      padding: 100px 40px;
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--neon);
+      letter-spacing: 3px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .section-sub {
+      color: var(--sub);
+      font-size: 18px;
+      margin-bottom: 64px;
+      max-width: 500px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 32px;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(0,255,136,0.06), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-card:hover {
+      border-color: rgba(0,255,136,0.3);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .feature-icon {
+      font-size: 40px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .feature-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .feature-desc {
+      color: var(--sub);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* DOWNLOAD SECTION */
+    .download-section {
+      padding: 100px 40px;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .download-card {
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid rgba(0,255,136,0.2);
+      border-radius: 32px;
+      padding: 60px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0,255,136,0.05) 0%, transparent 60%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .download-icon {
+      font-size: 72px;
+      margin-bottom: 24px;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .download-title {
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .download-sub {
+      color: var(--sub);
+      font-size: 16px;
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--neon);
+      color: #000;
+      padding: 20px 48px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 18px;
+      text-decoration: none;
+      transition: all 0.3s;
+      position: relative;
+      z-index: 1;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .download-btn:hover {
+      box-shadow: 0 0 60px rgba(0,255,136,0.8);
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .download-info {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--sub);
+      font-family: 'Space Mono', monospace;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: var(--sub);
+      font-size: 14px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+      z-index: 1;
+      font-family: 'Space Mono', monospace;
+    }
+
+    footer span { color: var(--neon); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Divider */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,255,136,0.3), transparent);
+      margin: 0 auto;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--neon); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">💰 HAMYON</div>
+    <a href="#download" class="nav-btn">Yuklab olish ↓</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">🇺🇿 O'ZBEK ILOVASI · OFFLINE</div>
+    <h1 class="hero-title">
+      Pulingiz<br><span>nazoratda</span>
+    </h1>
+    <p class="hero-sub">
+      Kunlik xarajat va daromadlarni kuzating. Oddiy, tez, ishonchli — internet kerak emas.
+    </p>
+    <div class="hero-buttons">
+      <a href="#download" class="btn-primary">
+        <span>⬇</span> Yuklab olish
+      </a>
+      <a href="#features" class="btn-secondary">Xususiyatlar →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">OFFLINE</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">~50MB</div>
+        <div class="stat-label">HAJMI</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0₀</div>
+        <div class="stat-label">BEPUL</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-label reveal">✦ XUSUSIYATLAR</div>
+    <h2 class="section-title reveal">Moliyangizni<br>boshqaring</h2>
+    <p class="section-sub reveal">Hamyon — sodda va kuchli shaxsiy moliya ilovasi</p>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <span class="feature-icon">💰</span>
+        <div class="feature-title">Balans nazorati</div>
+        <div class="feature-desc">Naqd pul va karta balansini alohida kuzating. Har kuni boshlang'ich balans kiriting.</div>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">📤</span>
+        <div class="feature-title">Kirim & Chiqim</div>
+        <div class="feature-desc">Xarajat va daromadlarni kategoriya bo'yicha kiriting. 10 soniyada!</div>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">📊</span>
+        <div class="feature-title">Oylik tarix</div>
+        <div class="feature-desc">Har oylik xarajat va daromadlaringizni ko'ring. Tahrirlash va o'chirish imkoniyati.</div>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">📝</span>
+        <div class="feature-title">Zametka</div>
+        <div class="feature-desc">Muhim narsalarni eslab qolish uchun rangli zametkalar yozing.</div>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🔔</span>
+        <div class="feature-title">Kunlik eslatma</div>
+        <div class="feature-desc">Har kuni soat 20:00 da "Bugungi xarajatlarni kirdingizmi?" eslatmasi keladi.</div>
+      </div>
+      <div class="feature-card reveal">
+        <span class="feature-icon">🔒</span>
+        <div class="feature-title">PIN himoya</div>
+        <div class="feature-desc">Ilovangizni PIN kod bilan himoyalang. Ma'lumotlaringiz faqat sizniki.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- DOWNLOAD -->
+  <section class="download-section" id="download">
+    <div class="download-card reveal">
+      <span class="download-icon">📱</span>
+      <h2 class="download-title">Hoziroq yuklab oling</h2>
+      <p class="download-sub">Android qurilmalar uchun. Bepul. Reklama yo'q. Internet kerak emas.</p>
+      <a href="Hamyon.apk" download class="download-btn">
+        ⬇ Hamyon.apk yuklab olish
+      </a>
+      <div class="download-info">
+        v1.0.0 · Android 5.0+ · ~50 MB
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Yaratuvchi: <span>Ozodbek</span> · 2026 · <span>Hamyon</span></p>
+    <p style="margin-top:8px; font-size:12px;">Buxoro, O'zbekiston 🇺🇿</p>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const coins = ['💰', '🪙', '💵', '✨', '⭐'];
+    let lastCoin = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+
+      // Coin trail
+      const now = Date.now();
+      if (now - lastCoin > 80) {
+        lastCoin = now;
+        const coin = document.createElement('div');
+        coin.className = 'coin';
+        coin.textContent = coins[Math.floor(Math.random() * coins.length)];
+        coin.style.left = e.clientX + 'px';
+        coin.style.top = e.clientY + 'px';
+        document.body.appendChild(coin);
+        setTimeout(() => coin.remove(), 1000);
+      }
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, i * 100);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
